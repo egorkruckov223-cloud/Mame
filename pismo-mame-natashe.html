@@ -1,0 +1,369 @@
+<title>Письмо маме</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600&family=Marck+Script&display=swap">
+<style>
+/* Layout: one centred screen at a time on a deep burgundy ground: secret-word gate, "Мама, тебе письмо", a paper envelope with a wax seal that opens and lets the letter slide out, then the letter as a paper card. Single dark look by choice. */
+:root {
+  color-scheme: dark;
+  --bg: #3a0f27;
+  --bg-deep: #240818;
+  --ink: #f8e9df;
+  --ink-soft: #d9b3bd;
+  --rose: #ff8fb0;
+  --rose-deep: #e0557f;
+  --paper: #f6e8d6;
+  --paper-ink: #3b1b2c;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-script: "Marck Script", "Segoe Script", "Brush Script MT", cursive;
+  --font-text: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(ellipse at 50% 35%, #55163a 0%, var(--bg) 55%, var(--bg-deep) 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 1.6;
+  padding-block: 1.5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.screen {
+  min-height: calc(100svh - 3rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1rem;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.screen.on { opacity: 1; }
+
+/* Gate */
+.gate h1 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 7vw, 2.8rem);
+  line-height: 1.15;
+  margin: 0;
+  max-width: 22rem;
+  text-wrap: balance;
+}
+.gate .ask {
+  font-family: var(--font-script);
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  color: var(--rose);
+  margin: 0 0 0.75rem;
+}
+.field { width: min(100%, 20rem); display: flex; flex-direction: column; gap: 0.9rem; }
+input {
+  font: inherit;
+  font-size: 1.05rem;
+  text-align: center;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 143, 176, 0.45);
+  border-radius: 999px;
+  padding: 0.85rem 1.2rem;
+  width: 100%;
+}
+input::placeholder { color: var(--ink-soft); opacity: 0.8; }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+.go {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: #3a0f27;
+  background: linear-gradient(180deg, #ffa6c0, var(--rose-deep));
+  border: 0;
+  border-radius: 999px;
+  padding: 0.85rem 1.4rem;
+  width: 100%;
+  box-shadow: 0 0 28px rgba(255, 120, 160, 0.55);
+  animation: pulse 2.8s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { box-shadow: 0 0 22px rgba(255,120,160,.4); } 50% { box-shadow: 0 0 38px rgba(255,120,160,.75); } }
+.msg { min-height: 1.5em; margin: 0; font-size: 0.95rem; color: var(--ink-soft); }
+.shake { animation: shake 0.45s; }
+@keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+
+/* Intro */
+.intro .name { font-family: var(--font-script); font-size: clamp(2rem, 8vw, 3rem); color: var(--rose); margin: 0; line-height: 1.1; }
+.intro .line { font-family: var(--font-serif); font-size: clamp(2rem, 8vw, 3rem); font-weight: 500; margin: 0; text-shadow: 0 0 24px rgba(255, 220, 230, 0.55); }
+
+/* Envelope: back lining, letter, front folds (SVG), flap with two faces, wax seal */
+.mail-wrap { padding-top: 5rem; display: flex; flex-direction: column; align-items: center; }
+.env-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  width: min(86vw, 23rem);
+  filter: drop-shadow(0 26px 22px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 30px rgba(255, 190, 180, 0.14));
+  transition: transform 0.4s ease;
+  animation: float 5s ease-in-out infinite;
+}
+.env-btn:hover { transform: translateY(-4px) rotate(-0.6deg); }
+.env-btn.open { animation: none; cursor: default; transform: none; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.env { position: relative; width: 100%; aspect-ratio: 3 / 2; perspective: 1000px; }
+.env > * { position: absolute; }
+.env-back {
+  inset: 0;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 5px, transparent 5px 10px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.07) 0 5px, transparent 5px 10px),
+    #6e1a38;
+  z-index: 1;
+}
+.card {
+  left: 5%; width: 90%; top: 7%; height: 88%;
+  border-radius: 2px;
+  background:
+    linear-gradient(#cdb89d, #cdb89d) 12% 16% / 34% 3px no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 11px, rgba(120, 90, 70, 0.22) 11px 12px) 0 28% / 100% 56% no-repeat,
+    linear-gradient(180deg, #fbf1e1, #f1e1c8);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+  transition: transform 0.9s cubic-bezier(.3,.7,.2,1) 1.3s;
+}
+.env-btn.open .card { transform: translateY(-64%); }
+.front { inset: 0; width: 100%; height: 100%; z-index: 3; display: block; }
+.to {
+  left: 0; right: 0; bottom: 13%;
+  z-index: 4;
+  font-family: var(--font-script);
+  font-size: clamp(1.4rem, 5.5vw, 1.8rem);
+  color: #5a2f26;
+  opacity: 0.85;
+  transform: rotate(-2deg);
+}
+.flap {
+  left: 0; right: 0; top: 0;
+  height: 52.5%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  transition: transform 0.9s ease 0.35s;
+  z-index: 5;
+}
+.flap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; backface-visibility: hidden; }
+.flap-front { filter: drop-shadow(0 4px 3px rgba(60, 30, 20, 0.35)); }
+.flap-back { transform: rotateY(180deg); }
+.env-btn.open .flap { transform: rotateX(180deg); z-index: 1; transition: transform 0.9s ease 0.35s, z-index 0s 0.8s; }
+.seal {
+  left: 50%; top: 52.5%;
+  width: 3.6rem; height: 3.5rem;
+  margin: -1.75rem 0 0 -1.8rem;
+  border-radius: 52% 48% 55% 45% / 48% 55% 45% 52%;
+  background: radial-gradient(circle at 34% 28%, #ef5670 0%, #c8203f 45%, #8f1229 100%);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5), inset 0 -3px 5px rgba(60, 0, 15, 0.55), inset 0 2px 3px rgba(255, 170, 170, 0.5);
+  display: grid;
+  place-items: center;
+  z-index: 6;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+.seal::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 190, 190, 0.35);
+  box-shadow: inset 0 1px 3px rgba(60, 0, 15, 0.5);
+}
+.seal span {
+  font-family: var(--font-script);
+  font-size: 1.7rem;
+  line-height: 1;
+  color: #b01a38;
+  text-shadow: 0 1px 0 rgba(255, 190, 190, 0.45), 0 -1px 1px rgba(60, 0, 15, 0.6);
+}
+.env-btn.open .seal { transform: translateY(8px) scale(0.8) rotate(12deg); opacity: 0; pointer-events: none; }
+.cap { font-family: var(--font-script); font-size: 1.4rem; color: var(--ink-soft); margin: 1.5rem 0 0; }
+
+/* Letter */
+.overlay {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: rgba(36, 8, 24, 0.94);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1rem);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.overlay.on { opacity: 1; }
+.paper {
+  margin: auto;
+  width: 100%;
+  max-width: 34rem;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: 10px;
+  padding: clamp(1.5rem, 6vw, 2.75rem);
+  box-shadow: 0 0 60px rgba(255, 205, 195, 0.35);
+  transform: translateY(60px) scale(0.96);
+  transition: transform 0.9s cubic-bezier(.2,.8,.2,1);
+}
+.overlay.on .paper { transform: none; }
+.paper h2 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(2rem, 8vw, 2.7rem); color: var(--paper-ink); margin: 0 0 1rem; line-height: 1.15; }
+.paper p { margin: 0 0 1rem; text-wrap: pretty; }
+.paper .big { font-weight: 600; font-size: 1.1rem; }
+.paper .sign { font-weight: 600; font-size: 1.1rem; color: var(--paper-ink); line-height: 1.5; margin: 1.5rem 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .screen, .overlay, .paper, .flap, .seal, .card, .env-btn { transition: none !important; }
+  .go, .env-btn, .shake { animation: none !important; }
+}
+</style>
+
+<main>
+  <section class="screen gate" id="gate">
+    <h1>Эта эмоция закрыта словом</h1>
+    <p class="ask">когда ты стала мамой?</p>
+    <form class="field" id="form" autocomplete="off">
+      <input id="answer" type="text" inputmode="text" placeholder="день, месяц и год" aria-label="Дата, когда ты стала мамой">
+      <button class="go" type="submit">Открыть</button>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="screen intro" id="intro" hidden>
+    <p class="name">Мама,</p>
+    <p class="line">тебе письмо</p>
+  </section>
+
+  <section class="screen" id="mail" hidden>
+    <div class="mail-wrap">
+      <button class="env-btn" id="envBtn" type="button" aria-label="Открыть письмо">
+        <div class="env">
+          <div class="env-back"></div>
+          <div class="card"></div>
+
+          <svg class="front" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6cbb0"/><stop offset="1" stop-color="#f1dfc7"/></linearGradient>
+              <linearGradient id="gr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#e3c7ab"/><stop offset="1" stop-color="#efdcc3"/></linearGradient>
+              <linearGradient id="gb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f8ead6"/><stop offset="1" stop-color="#ecd3b8"/></linearGradient>
+              <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+              <filter id="grain" x="0" y="0" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4"/>
+                <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.12 0"/>
+              </filter>
+            </defs>
+            <polygon points="0,0 150,105 0,200" fill="url(#gl)"/>
+            <polygon points="300,0 150,105 300,200" fill="url(#gr)"/>
+            <path d="M0 200 L150 88 L300 200" fill="none" stroke="rgba(60,30,20,.3)" stroke-width="5" filter="url(#soft)" transform="translate(0,-2)"/>
+            <polygon points="0,200 150,88 300,200" fill="url(#gb)"/>
+            <path d="M0 0 L150 105 L0 200 M300 0 L150 105 L300 200" fill="none" stroke="rgba(110,70,40,.28)" stroke-width="0.8"/>
+            <path d="M0 200 L150 88 L300 200" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="0.7" transform="translate(0,-0.8)"/>
+            <rect width="300" height="200" filter="url(#grain)"/>
+          </svg>
+
+          <div class="to">Мама</div>
+
+          <div class="flap">
+            <svg class="flap-front" viewBox="0 0 300 105" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e4cd"/><stop offset="1" stop-color="#e2c5a8"/></linearGradient>
+                <filter id="grain2" x="0" y="0" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9"/>
+                  <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.12 0"/>
+                </filter>
+              </defs>
+              <polygon points="0,0 300,0 150,105" fill="url(#gf)"/>
+              <polygon points="0,0 300,0 150,105" filter="url(#grain2)"/>
+              <path d="M0 0 L150 105 L300 0" fill="none" stroke="rgba(110,70,40,.3)" stroke-width="0.8"/>
+            </svg>
+            <svg class="flap-back" viewBox="0 0 300 105" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="dia" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="10" height="10" fill="#6e1a38"/>
+                  <rect width="5" height="5" fill="#80264a"/>
+                </pattern>
+              </defs>
+              <polygon points="0,0 300,0 150,105" fill="url(#dia)"/>
+              <path d="M0 0 L150 105 L300 0" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="0.8"/>
+            </svg>
+          </div>
+
+          <div class="seal"><span>М</span></div>
+        </div>
+      </button>
+      <p class="cap" id="cap">открой, это тебе</p>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="letter" hidden>
+  <article class="paper">
+    <h2>Дорогая наша мама! ❤️</h2>
+    <p class="big">Поздравляем тебя с Днём матери!</p>
+    <p>Спасибо тебе за твою любовь, заботу, доброту и терпение. Ты самая лучшая мама на свете! Мы очень сильно тебя любим и ценим всё, что ты для нас делаешь.</p>
+    <p>Желаем тебе крепкого здоровья, счастья, радости, улыбок и побольше приятных моментов. Пусть каждый день приносит тебе только хорошее!</p>
+    <p class="big">Мы тебя очень любим!</p>
+    <p class="sign">С любовью, папа, Даня, Захар, Егор и Лера! ❤️</p>
+  </article>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gate = $("gate"), intro = $("intro"), mail = $("mail"), letter = $("letter");
+  var form = $("form"), input = $("answer"), msg = $("msg");
+  var envBtn = $("envBtn"), cap = $("cap");
+  var opened = false;
+
+  function show(el) {
+    el.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("on"); }); });
+  }
+  function hide(el) { el.classList.remove("on"); setTimeout(function () { el.hidden = true; }, 900); }
+
+  // Accepts 18.8.2008, 18.08.2008, 18/8/2008, 18 08 2008, 18082008, "18 августа 2008"
+  function isRight(v) {
+    var s = v.toLowerCase().trim();
+    if (/(^|\D)18\s*(августа|авг)\D*2008/.test(s)) return true;
+    var d = s.match(/\d+/g);
+    if (!d) return false;
+    if (d.length === 1 && d[0].length === 8) d = [d[0].slice(0, 2), d[0].slice(2, 4), d[0].slice(4)];
+    return d.length >= 3 && +d[0] === 18 && +d[1] === 8 && +d[2] === 2008;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (isRight(input.value)) {
+      msg.textContent = "";
+      hide(gate);
+      setTimeout(function () {
+        show(intro);
+        setTimeout(function () { hide(intro); setTimeout(function () { show(mail); }, 900); }, 2800);
+      }, 900);
+    } else {
+      msg.textContent = "Не подходит. Попробуй ещё раз, например 01.01.2000";
+      gate.classList.remove("shake"); void gate.offsetWidth; gate.classList.add("shake");
+      input.focus();
+    }
+  });
+
+  envBtn.addEventListener("click", function () {
+    if (opened) return;
+    opened = true;
+    cap.textContent = "открываю…";
+    envBtn.classList.add("open");
+    setTimeout(function () { show(letter); letter.scrollTop = 0; }, reduce ? 300 : 2600);
+  });
+
+  show(gate);
+})();
+</script>
